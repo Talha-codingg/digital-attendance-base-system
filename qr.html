@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/style.css"><body><div style="max-width:440px;margin:6vh auto;padding:16px">
+<div class="card" style="padding:32px;text-align:center"><h2>Scan with your phone camera</h2>
+<p class="sub">The code changes every few seconds.</p>
+<div id="qr" style="display:inline-block;background:#fff;padding:16px;border-radius:18px;box-shadow:0 24px 40px -16px #000"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const box=document.getElementById('qr');
+async function next(){
+  try{const d=await (await fetch('/qr/{{ session_id }}/token')).json();
+    box.innerHTML='';
+    if(!d.token){box.textContent='Session ended';return}
+    new QRCode(box,{text:location.origin+'/scan?t='+d.token,width:300,height:300});
+  }catch(e){box.textContent='Connection problem, retrying'}
+  setTimeout(next,5000);
+}
+next();
+</script></div></body>

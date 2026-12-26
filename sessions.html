@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Sessions{% endblock %}
+{% block body %}
+<h1>Sessions</h1><p class="sub">Every attendance session, newest first.</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<div class="card"><h2>Start a session</h2>
+<form method="post" action="/sessions/start" class="row">
+<select name="section_id" required>{% for s in sections %}<option value="{{ s[0] }}">Sem {{ s[3] }} / {{ s[2] }} / {{ s[1] }}</option>{% endfor %}</select>
+<input name="minutes" type="number" value="60" min="1" max="600" style="max-width:120px">
+<button>Start</button></form>
+<p class="muted">For the rotating QR flow use <a href="/start">Start session</a> instead.</p></div>
+<div class="card"><h2>All sessions</h2>
+<table><tr><th>Course</th><th>Section</th><th>Date</th><th>Time</th><th>Teacher</th><th>Status</th><th></th></tr>
+{% for s in sessions %}<tr>
+<td>{{ s[1] }}</td><td>{{ s[2] }}</td><td>{{ s[3] }}</td>
+<td>{{ s[5].strftime("%H:%M") if s[5] else '-' }} - {{ s[6].strftime("%H:%M") if s[6] else '-' }}</td>
+<td>{{ s[7] }}</td>
+<td>{% if s[9] %}<span class="pill live">Running</span>{% else %}<span class="pill warn">Ended</span>{% endif %}</td>
+<td><div class="row">
+<a class="btn ghost" href="/qr/{{ s[0] }}">QR</a>
+<a class="btn ghost" href="/reports?session_id={{ s[0] }}">Report</a>
+{% if s[9] %}<form method="post" action="/sessions/end/{{ s[0] }}"><button class="danger">End</button></form>{% endif %}
+</div></td></tr>
+{% else %}<tr><td colspan="7" class="muted">No sessions yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

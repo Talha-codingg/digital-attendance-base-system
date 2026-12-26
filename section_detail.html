@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Section{% endblock %}
+{% block body %}
+<h1>{{ info[1] }} &middot; {{ info[2] }}</h1><p class="sub">Semester {{ info[3] }}</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<div class="row" style="margin-bottom:20px">
+<a class="btn" href="/sections/{{ info[0] }}/manage">Add new student / choose CR</a>
+<a class="btn ghost" href="/attendance?section_id={{ info[0] }}">Attendance summary</a>
+{% if same_semester %}<form method="post" action="/sections/{{ info[0] }}/enroll_semester"><button class="ghost">Add all semester {{ info[3] }} students ({{ same_semester }})</button></form>{% endif %}
+</div>
+<div class="card"><h2>Enrolled ({{ enrolled|length }})</h2>
+<table><tr><th>Roll</th><th>Name</th><th>Department</th><th></th></tr>
+{% for s in enrolled %}<tr><td>{{ s[2] }}</td><td>{{ s[1] }}</td><td>{{ s[3] }}</td>
+<td><form method="post" action="/sections/{{ info[0] }}/unenroll/{{ s[0] }}"><button class="danger">Remove</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">Nobody enrolled yet.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Add existing students</h2>
+{% if available %}<form method="post" action="/sections/{{ info[0] }}/enroll">
+<table><tr><th></th><th>Roll</th><th>Name</th><th>Sem</th></tr>
+{% for s in available %}<tr><td><input type="checkbox" name="student_id" value="{{ s[0] }}"></td><td>{{ s[2] }}</td><td>{{ s[1] }}</td><td>{{ s[3] or '-' }}</td></tr>{% endfor %}</table>
+<button>Add selected</button></form>
+{% else %}<p class="muted">Everyone is already in this section.</p>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Manage section{% endblock %}
+{% block body %}
+<h1>Add student</h1><p class="sub">The student joins this section automatically.</p>
+{% if msg %}<div class="okmsg">{{ msg }}</div>{% endif %}
+<div class="card"><form method="post" class="row">
+<input name="student_name" placeholder="Name" required><input name="roll_number" placeholder="Roll number" required>
+<input name="department" placeholder="Department" required><button>Add</button></form></div>
+<div class="card"><h2>Choose CR</h2><form method="post" class="row">
+<select name="cr_id">{% for s in students %}<option value="{{ s[0] }}" {% if s[3] %}selected{% endif %}>{{ s[2] }} {{ s[1] }}</option>{% endfor %}</select>
+<button>Save CR</button></form></div>
+{% endblock %}

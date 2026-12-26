@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Digital Attendance{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css"></head>
+<body><div class="layout">
+<nav class="side">
+  <div class="brand">&#9670; Digital Attendance</div>
+  <a href="/dashboard" class="{{ 'on' if request.path=='/dashboard' }}">Dashboard</a>
+  {% if user and user.role == 'admin' %}<a href="/students" class="{{ 'on' if request.path.startswith('/students') or request.path=='/' }}">Students</a>{% endif %}
+  <a href="/courses" class="{{ 'on' if request.path.startswith('/courses') }}">Courses</a>
+  {% if user and user.role == 'admin' %}<a href="/instructors" class="{{ 'on' if request.path.startswith('/instructors') }}">Instructors</a>{% endif %}
+  <a href="/sections" class="{{ 'on' if request.path.startswith('/sections') }}">Sections</a>
+  <a href="/start" class="{{ 'on' if request.path.startswith('/start') }}">Start session</a>
+  <a href="/sessions" class="{{ 'on' if request.path.startswith('/sessions') }}">Sessions</a>
+  <a href="/attendance" class="{{ 'on' if request.path.startswith('/attendance') }}">Summary</a>
+  <a href="/reports" class="{{ 'on' if request.path.startswith('/reports') }}">Reports</a>
+  {% if user and user.role == 'admin' %}<a href="/admin/split">Split semester</a>{% endif %}
+  <a href="/logout">Logout</a>
+  {% if user %}<div class="who">{{ user.name }}<br>{{ user.role }}</div>{% endif %}
+</nav>
+<main class="main">{% block body %}{% endblock %}</main>
+</div></body></html>

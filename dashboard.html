@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block body %}
+<h1>Welcome, {{ user.name }}</h1><p class="sub">Here is what is happening today.</p>
+<div class="grid">
+  <div class="stat"><b>{{ total_students }}</b><span>Students</span></div>
+  <div class="stat"><b>{{ total_sections }}</b><span>Sections</span></div>
+  <div class="stat"><b>{{ total_instructors }}</b><span>Instructors</span></div>
+  <div class="stat"><b>{{ today_sessions }}</b><span>Sessions today</span></div>
+</div>
+<div class="card"><h2>Semester report</h2><p class="muted">Semester, then section, then subject.</p>
+<form class="row" action="/reports"><select name="semester" required>
+<option value="">Choose semester</option>
+{% for s in semesters %}<option value="{{ s }}">Semester {{ s }}</option>{% endfor %}</select>
+<button>View</button></form></div>
+<div class="card"><h2>Latest session</h2>
+{% if latest_session %}
+  <p><b>{{ latest_session.course }}</b>
+  {% if latest_session.running %}<span class="pill live">Running now</span>{% else %}<span class="pill warn">Ended</span>{% endif %}</p>
+  <p class="muted">{{ latest_session.scanned }} students marked</p>
+  <div class="row"><a class="btn" href="/qr/{{ latest_session.id }}">Show QR</a>
+  <a class="btn ghost" href="/reports?session_id={{ latest_session.id }}">Open report</a></div>
+{% else %}<p class="muted">No session yet.</p><a class="btn" href="/start">Start one</a>{% endif %}
+</div>
+<div class="card"><h2>Recent scans</h2>
+{% if recent_rows %}<table><tr><th>Name</th><th>Roll</th><th>Time</th><th>Status</th></tr>
+{% for r in recent_rows %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td>
+<td><span class="pill {{ 'warn' if 'late' in (r[3]|string)|lower else 'ok' }}">{{ r[3] }}</span></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Nothing scanned yet.</p>{% endif %}</div>
+{% endblock %}

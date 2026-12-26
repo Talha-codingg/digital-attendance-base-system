@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block body %}
+<h1>Reports</h1><p class="sub">By semester and section, or for one session.</p>
+<div class="card"><h2>Semester report</h2>
+<form class="row" action="/reports" id="rf">
+<select id="sem" name="semester"></select>
+<select id="cls" name="class_name"></select>
+<select id="sub" name="section_id"></select>
+</form></div>
+<script>
+const S={{ all_sections|tojson }}, CUR_SEM={{ semester|tojson }}, CUR_CLS={{ class_name|tojson }}, CUR_SEC={{ (section_id or 0)|tojson }};
+const sem=document.getElementById('sem'),cls=document.getElementById('cls'),sub=document.getElementById('sub');
+function fill(el,first,pairs,sel){el.replaceChildren(new Option(first,''),...pairs.map(p=>{const o=new Option(p[1],p[0]);if(String(p[0])===String(sel))o.selected=true;return o}))}
+const uniq=a=>[...new Set(a)].sort().map(v=>[v,v]);
+function subjects(){fill(sub,'3. All subjects (or choose one)',S.filter(r=>String(r[1])===sem.value&&r[2]===cls.value).map(r=>[r[0],r[4]]),CUR_SEC)}
+function sections(){fill(cls,'2. Section',uniq(S.filter(r=>String(r[1])===sem.value).map(r=>r[2])).map(p=>[p[0],'Section '+p[1]]),CUR_CLS);subjects()}
+fill(sem,'1. Semester',uniq(S.map(r=>String(r[1]))).map(p=>[p[0],'Semester '+p[1]]),CUR_SEM);
+sem.onchange=()=>{sections()};cls.onchange=()=>{subjects()};
+sub.onchange=()=>{document.getElementById('rf').submit()};cls.addEventListener('change',()=>{if(cls.value)document.getElementById('rf').submit()});
+sections();
+</script>
+{% if whole %}
+<div class="grid">
+<div class="stat"><b>{{ held }}</b><span>Sessions held</span></div>
+<div class="stat"><b>{{ rates|length }}</b><span>Students</span></div>
+<div class="stat"><b>{{ present_rate ~ '%' if present_rate is not none else '-' }}</b><span>Attendance rate</span></div>
+<div class="stat"><b>{{ absent_rate ~ '%' if absent_rate is not none else '-' }}</b><span>Absent rate</span></div></div>
+<div class="card"><h2>Students</h2><p class="muted">Click a name to see that student's attendance in every subject.</p>
+<table><tr><th>Roll</th><th>Name</th><th>Attended</th><th>Absent</th><th>Attendance %</th><th>Absent %</th></tr>
+{% for r in rates %}<tr><td>{{ r[1] }}</td><td><a href="/reports/student/{{ r[6] }}">{{ r[0] }}</a></td><td>{{ r[2] }}</td><td>{{ r[3] }}</td>
+<td>{{ r[4] ~ '%' if r[4] is not none else '-' }}</td><td>{{ r[5] ~ '%' if r[5] is not none else '-' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No students in this section.</td></tr>{% endfor %}</table></div>
+{% endif %}
+<h2>Single session report</h2>
+<div class="card"><form class="row"><select name="session_id" onchange="this.form.submit()">
+{% for s in sessions %}<option value="{{ s[0] }}" {% if s[0]==chosen %}selected{% endif %}>{{ s[3] }} / {{ s[1] }} / {{ s[2] }}</option>{% endfor %}</select></form></div>
+{% if chosen %}
+<div class="grid">
+<div class="stat"><b>{{ present_count }}</b><span>Present</span></div>
+<div class="stat"><b>{{ late_count }}</b><span>Late</span></div>
+<div class="stat"><b>{{ absent_count }}</b><span>Absent</span></div>
+<div class="stat"><b>{{ total }}</b><span>Total</span></div></div>
+{% for title, rows, cls in [('Present', present_rows, 'ok'), ('Late', late_rows, 'warn'), ('Absent', absent_rows, 'bad')] %}
+<div class="card"><h2>{{ title }} ({{ rows|length }})</h2>
+<table><tr><th>Roll</th><th>Name</th><th>Department</th><th>Status</th><th>Time</th></tr>
+{% for r in rows %}<tr><td>{{ r[1] }}</td><td>{{ r[0] }}</td><td>{{ r[2] }}</td><td><span class="pill {{ cls }}">{{ r[3] }}</span></td><td>{{ r[4] }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Nobody.</td></tr>{% endfor %}</table></div>
+{% endfor %}
+{% else %}<div class="card"><p class="muted">No sessions yet.</p></div>{% endif %}
+{% endblock %}

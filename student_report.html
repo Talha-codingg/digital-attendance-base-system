@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Student report{% endblock %}
+{% block body %}
+<h1>{{ name }}</h1><p class="sub">Roll {{ roll }} &middot; attendance in every subject</p>
+<div class="grid"><div class="stat"><b>{{ overall ~ '%' if overall is not none else '-' }}</b><span>Overall attendance</span></div>
+<div class="stat"><b>{{ subjects|length }}</b><span>Subjects</span></div></div>
+<div class="card"><table><tr><th>Subject</th><th>Sem</th><th>Section</th><th>Attended</th><th>Absent</th><th>Held</th><th>Attendance %</th><th>Absent %</th></tr>
+{% for s in subjects %}<tr><td>{{ s[0] }}</td><td>{{ s[1] }}</td><td>{{ s[2] }}</td><td>{{ s[3] }}</td><td>{{ s[4] }}</td><td>{{ s[5] }}</td>
+<td><span class="pill {{ 'bad' if s[6] is not none and s[6] < 75 else 'ok' }}">{{ s[6] ~ '%' if s[6] is not none else '-' }}</span></td>
+<td>{{ s[7] ~ '%' if s[7] is not none else '-' }}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No subjects.</td></tr>{% endfor %}</table></div>
+<a class="btn ghost" href="javascript:history.back()">Back</a>
+{% endblock %}

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/style.css"><body><div style="max-width:440px;margin:6vh auto;padding:16px">
+<div class="card" style="padding:32px"><div class="brand" style="margin:0 0 6px;font-size:24px">&#9670; Student sign up</div>
+<p class="sub">Use your roll number. A code will be sent to your college email.</p>
+{% if msg %}<div class="okmsg">{{ msg }}</div>{% endif %}
+<form method="post" style="display:grid;gap:12px">
+<input name="roll_number" placeholder="Roll number" value="{{ roll }}" required>
+{% if step == 2 %}<input name="code" placeholder="Code from email" required>
+<input name="password" type="password" placeholder="New password (8+)" required>{% endif %}
+<button>Continue</button></form>
+<p class="muted" style="margin-top:16px"><a href="/login">Back to login</a></p></div></div></body>

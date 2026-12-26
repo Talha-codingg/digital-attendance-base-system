@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Students{% endblock %}
+{% block body %}
+<h1>Students</h1><p class="sub">Add, edit and remove students.</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<div class="card"><h2>Add student</h2>
+<form method="post" action="/students/add" class="row">
+<input name="student_name" placeholder="Name" required><input name="roll_number" placeholder="Roll number" required>
+<input name="department" placeholder="Department" required><input name="semester" placeholder="Semester">
+<button>Add</button></form></div>
+<div class="card"><h2>All students ({{ students|length }})</h2>
+<table><tr><th>Roll</th><th>Name</th><th>Department</th><th>Sem</th><th></th></tr>
+{% for s in students %}<tr>
+<td><input form="u{{ s[0] }}" name="roll_number" value="{{ s[2] }}" style="width:120px"></td>
+<td><input form="u{{ s[0] }}" name="student_name" value="{{ s[1] }}"></td>
+<td><input form="u{{ s[0] }}" name="department" value="{{ s[3] or '' }}"></td>
+<td><input form="u{{ s[0] }}" name="semester" value="{{ s[4] or '' }}" style="width:70px"></td>
+<td><div class="row">
+<form id="u{{ s[0] }}" method="post" action="/students/update/{{ s[0] }}"><button>Save</button></form>
+<form method="post" action="/students/delete/{{ s[0] }}" onsubmit="return confirm('Delete this student?')"><button class="danger">Delete</button></form>
+</div></td></tr>{% endfor %}</table></div>
+{% endblock %}

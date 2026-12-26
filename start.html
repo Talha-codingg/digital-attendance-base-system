@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Start session{% endblock %}
+{% block body %}
+<h1>Start session</h1><p class="sub">Choose semester, class and subject. A rotating QR will open.</p>
+<div class="card"><form method="post" class="row">
+<select id="sem"></select><select id="cls"></select><select name="section_id" id="sub"></select>
+<button>Start</button></form></div>
+{% if pending %}<div class="card"><h2>CR requests waiting</h2>
+{% for p in pending %}<form method="post" action="/cr/approve/{{ p[0] }}" style="margin:8px 0">
+<button>Approve: {{ p[1] }} &middot; {{ p[2] }} {{ p[3] }}</button></form>{% endfor %}</div>{% endif %}
+<a class="btn ghost" href="/attendance">Attendance summary</a>
+<script>
+const S={{ sections|map('list')|list|tojson }};
+const sem=document.getElementById('sem'),cls=document.getElementById('cls'),sub=document.getElementById('sub');
+function fill(el,pairs){el.replaceChildren(...pairs.map(p=>new Option(p[1],p[0])))}
+const uniq=a=>[...new Set(a)].map(v=>[v,v]);
+function subs(){fill(sub,S.filter(r=>String(r[1])===sem.value&&r[2]===cls.value).map(r=>[r[0],r[3]]))}
+function classes(){fill(cls,uniq(S.filter(r=>String(r[1])===sem.value).map(r=>r[2])));subs()}
+fill(sem,uniq(S.map(r=>r[1])));sem.onchange=classes;cls.onchange=subs;classes();
+</script>
+{% endblock %}

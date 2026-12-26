@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Courses{% endblock %}
+{% block body %}
+<h1>Courses</h1><p class="sub">Subjects and their instructors.</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+{% if user.role == 'admin' %}
+<div class="card"><h2>Add course</h2>
+<form method="post" action="/courses/add" class="row">
+<input name="course_code" placeholder="Code (CS101)" required style="width:130px"><input name="course_name" placeholder="Course name" required>
+<select name="instructor_id" required>{% for i in instructors %}<option value="{{ i[0] }}">{{ i[1] }}</option>{% endfor %}</select>
+<input name="room_number" placeholder="Room"><button>Add</button></form></div>
+{% endif %}
+<div class="card"><h2>All courses ({{ courses|length }})</h2>
+<table><tr><th>Code</th><th>Course</th><th>Instructor</th><th>Room</th>{% if user.role == 'admin' %}<th></th>{% endif %}</tr>
+{% for c in courses %}<tr>
+{% if user.role == 'admin' %}
+<td><input form="c{{ c[0] }}" name="course_code" value="{{ c[4] or '' }}" style="width:110px"></td>
+<td><input form="c{{ c[0] }}" name="course_name" value="{{ c[1] }}"></td>
+<td><select form="c{{ c[0] }}" name="instructor_id">{% for i in instructors %}<option value="{{ i[0] }}" {% if i[0]==c[2] %}selected{% endif %}>{{ i[1] }}</option>{% endfor %}</select></td>
+<td><input form="c{{ c[0] }}" name="room_number" value="{{ c[3] or '' }}" style="width:90px"></td>
+<td><div class="row"><form id="c{{ c[0] }}" method="post" action="/courses/update/{{ c[0] }}"><button>Save</button></form>
+<form method="post" action="/courses/delete/{{ c[0] }}" onsubmit="return confirm('Delete this course?')"><button class="danger">Delete</button></form></div></td>
+{% else %}
+<td><b>{{ c[4] or '-' }}</b></td><td>{{ c[1] }}</td><td>{% for i in instructors %}{% if i[0]==c[2] %}{{ i[1] }}{% endif %}{% endfor %}</td><td>{{ c[3] or '-' }}</td>
+{% endif %}</tr>{% endfor %}</table></div>
+{% endblock %}

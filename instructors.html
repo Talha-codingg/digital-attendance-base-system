@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Instructors{% endblock %}
+{% block body %}
+<h1>Instructors</h1><p class="sub">Teachers and their login accounts.</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<div class="card"><h2>Add instructor</h2>
+<form method="post" action="/instructors/add" class="row">
+<input name="instructor_name" placeholder="Name" required><input name="employee_id" placeholder="Instructor ID (T101)" required>
+<input name="department" placeholder="Department" required>
+<input name="password" type="password" placeholder="Password (6+)" required><button>Add</button></form></div>
+<div class="card"><h2>All instructors ({{ instructors|length }})</h2>
+<table><tr><th>ID</th><th>Name</th><th>Login</th><th>Department</th><th>New password</th><th></th></tr>
+{% for i in instructors %}<tr>
+<td><input form="i{{ i[0] }}" name="employee_id" value="{{ i[5] or '' }}" style="width:100px">
+{% if i[4] and not i[6] %}<br><span class="pill warn">waiting for new password</span>{% endif %}</td>
+<td><input form="i{{ i[0] }}" name="instructor_name" value="{{ i[1] }}"></td>
+<td><span class="pill live">{{ i[4] or 'no login' }}</span></td>
+<td><input form="i{{ i[0] }}" name="department" value="{{ i[3] or '' }}"></td>
+<td><input form="i{{ i[0] }}" name="new_password" type="password" placeholder="optional" style="width:120px"></td>
+<td><div class="row"><form id="i{{ i[0] }}" method="post" action="/instructors/update/{{ i[0] }}"><button>Save</button></form>
+<form method="post" action="/instructors/delete/{{ i[0] }}" onsubmit="return confirm('Delete this instructor?')"><button class="danger">Delete</button></form></div></td>
+</tr>{% endfor %}</table></div>
+{% endblock %}

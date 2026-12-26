@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Sections{% endblock %}
+{% block body %}
+<h1>Sections</h1><p class="sub">Click a section to see and manage its students.</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+{% if user.role == 'admin' %}
+<div class="card"><h2>Add section</h2>
+<form method="post" action="/sections/add" class="row">
+<select name="course_id" required>{% for c in courses %}<option value="{{ c[0] }}">{{ c[1] }}</option>{% endfor %}</select>
+<select name="instructor_id" required>{% for i in instructors %}<option value="{{ i[0] }}">{{ i[1] }}</option>{% endfor %}</select>
+<input name="section_name" placeholder="Section (M1)" required><input name="semester" placeholder="Semester" required>
+<input name="room_number" placeholder="Room"><button>Add</button></form>
+<p class="muted">Need many sections at once? Use <a href="/admin/split">Split semester</a>.</p></div>
+{% endif %}
+<div class="grid">
+{% for s in sections %}
+<div class="card"><span class="pill live">Semester {{ s[3] }}</span>
+<h2 style="margin-top:10px">{{ s[1] }}</h2>
+<p class="muted">Section {{ s[2] }} &middot; {{ s[4] }}<br>Room {{ s[5] or '-' }} &middot; {{ s[6] }} students</p>
+<div class="row"><a class="btn" href="/sections/{{ s[0] }}">Open</a>
+{% if user.role == 'admin' %}<form method="post" action="/sections/delete/{{ s[0] }}" onsubmit="return confirm('Delete this section?')"><button class="danger">Delete</button></form>{% endif %}</div></div>
+{% else %}<p class="muted">No sections yet.</p>{% endfor %}
+</div>
+{% endblock %}
