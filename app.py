@@ -17,8 +17,10 @@ from live import live_bp
 from manage import manage_bp
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
-
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("SECRET_KEY is missing in .env")
+app.secret_key = secret_key
 @app.context_processor
 def inject_user():
     return {"user": current_user()}
