@@ -28,10 +28,10 @@ def signup():
     roll = f.get("roll_number", "").strip()
     if request.method == "POST":
         row = run_query(
-            "SELECT st.student_id, st.student_name, u.user_id FROM students st "
+            "SELECT st.student_id, st.student_name, u.user_id,st dot email FROM students st "
             "LEFT JOIN users u ON u.student_id = st.student_id WHERE st.roll_number = %s",
             (roll,), fetch=True)
-        email = (roll.replace(" ", "") + "@" + os.environ.get("COLLEGE_DOMAIN", "college.edu.pk")).lower()
+       email = (row[0][3] if row and row[0][3] else roll.replace(" ", "") + "@" + os.environ.get("COLLEGE_DOMAIN", "college.edu.pk")).lower()
         if not row or row[0][2]:
             msg = "This roll number is not in the list or already has an account."
         elif "code" not in f:
